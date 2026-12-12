@@ -1,118 +1,118 @@
 "use client";
-import {
-  Footprints,
-  Glasses,
-  Briefcase,
-  Shirt,
-  ShoppingBasket,
-  Hand,
-  Venus,
-} from "lucide-react";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { getCategoryHref, STORE_CATEGORIES } from "@/lib/categories";
+import { cn } from "@/lib/utils";
 
-const categories = [
-  {
-    name: "All",
-    icon: <ShoppingBasket className="w-4 h-4" />,
-    slug: "all",
-  },
-  {
-    name: "T-shirts",
-    icon: <Shirt className="w-4 h-4" />,
-    slug: "t-shirts",
-  },
-  {
-    name: "Shoes",
-    icon: <Footprints className="w-4 h-4" />,
-    slug: "shoes",
-  },
-  {
-    name: "Accessories",
-    icon: <Glasses className="w-4 h-4" />,
-    slug: "accessories",
-  },
-  {
-    name: "Bags",
-    icon: <Briefcase className="w-4 h-4" />,
-    slug: "bags",
-  },
-  {
-    name: "Dresses",
-    icon: <Venus className="w-4 h-4" />,
-    slug: "dresses",
-  },
-  {
-    name: "Jackets",
-    icon: <Shirt className="w-4 h-4" />,
-    slug: "jackets",
-  },
-  {
-    name: "Gloves",
-    icon: <Hand className="w-4 h-4" />,
-    slug: "gloves",
-  },
-];
+function CategoriesGrid() {
+  const searchParams = useSearchParams();
+  const selectedCategory = searchParams.get("category") ?? "";
+  const currentSearch = searchParams.get("search");
+
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+      {STORE_CATEGORIES.map((cat) => {
+        const Icon = cat.icon;
+        const isActive =
+          selectedCategory === cat.slug ||
+          (!selectedCategory && cat.slug === "all");
+
+        return (
+          <Link
+            key={cat.slug}
+            href={getCategoryHref(cat.slug, currentSearch)}
+            className={cn(
+              "group flex flex-col justify-between gap-4 rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5",
+              isActive
+                ? "border-neutral-950 bg-neutral-950 text-white shadow-sm"
+                : "border-border/80 bg-card text-card-foreground hover:border-foreground/20",
+            )}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div
+                className={cn(
+                  "flex size-10 items-center justify-center rounded-xl transition-colors",
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-accent text-accent-foreground group-hover:bg-neutral-950 group-hover:text-primary",
+                )}
+              >
+                <Icon className="h-5 w-5" />
+              </div>
+
+              <ArrowUpRight
+                aria-hidden="true"
+                className={cn(
+                  "h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                  isActive
+                    ? "text-primary"
+                    : "text-muted-foreground group-hover:text-foreground",
+                )}
+              />
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold tracking-tight sm:text-base">
+                {cat.name}
+              </h3>
+              <p
+                className={cn(
+                  "mt-0.5 line-clamp-1 text-xs",
+                  isActive ? "text-white/75" : "text-muted-foreground",
+                )}
+              >
+                {cat.description}
+              </p>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 const Categories = () => {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const selectedCategory = searchParams.get("category");
-
-  function handleChange(category: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("category", category || "all");
-    router.push(`products?${params.toString()}`, { scroll: false });
-  }
   return (
-    <section className="max-w-7xl mx-auto px-6 py-20">
-      <div className="flex items-end justify-between mb-10">
+    <section className="mx-auto max-w-7xl px-6 py-16 md:py-20">
+      <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
         <div>
-          <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-1">
+          <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-accent-foreground">
             Collections
           </div>
-          <h2 className="text-3xl font-bold tracking-tight">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Featured Categories
           </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Explore curated styles and everyday essentials by department.
+          </p>
         </div>
+
         <Link
           href="/products"
-          className="text-sm text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          View All Categories
+          View all products
+          <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      <div className="overflow-hidden marquee-container">
-        <div
-          className="flex gap-4 w-max 
-          marquee-track"
-        >
-          {categories.map((cat) => (
-            <div
-              key={cat.slug}
-              onClick={() => handleChange(cat.slug)}
-              className="flex items-center gap-3 px-6 py-4 bg-card border border-border rounded-full whitespace-nowrap hover:bg-secondary hover:scale-105 transition-all flex-shrink-0"
-            >
-              {cat.icon}
-              <span>{cat.name}</span>
-            </div>
-          ))}
-          {categories.map((cat) => (
-            <div
-              key={`${cat.slug}-dup`}
-              onClick={() => handleChange(cat.slug)}
-              className="flex items-center gap-3 px-6 py-4 bg-card border border-border rounded-full whitespace-nowrap hover:bg-secondary hover:scale-105 transition-all flex-shrink-0"
-            >
-              {cat.icon}
-              <span>{cat.name}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Suspense
+        fallback={
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+            {STORE_CATEGORIES.map((cat) => (
+              <div
+                key={cat.slug}
+                className="h-28 animate-pulse rounded-2xl border border-border bg-muted/40"
+              />
+            ))}
+          </div>
+        }
+      >
+        <CategoriesGrid />
+      </Suspense>
     </section>
   );
 };

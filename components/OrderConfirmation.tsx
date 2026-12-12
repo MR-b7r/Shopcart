@@ -9,6 +9,7 @@ import {
   Column,
   Img,
 } from "@react-email/components";
+import { formatPrice } from "@/lib/utils";
 
 type ProductItem = {
   name: string;
@@ -67,7 +68,7 @@ const OrderConfirmaion = ({
 
                 <Column>{item.name}</Column>
                 <Column>{item.quantity}</Column>
-                <Column>${(item.price / 100).toFixed(2)}</Column>
+                <Column>{formatPrice(item.price)}</Column>
               </Row>
             ))}
           </Section>
@@ -86,7 +87,7 @@ const OrderConfirmaion = ({
               </Column>
               <Column></Column>
               <Column>
-                <strong>${(totalAmount / 100).toFixed(2)}</strong>
+                <strong>{formatPrice(totalAmount)}</strong>
               </Column>
             </Row>
           </Section>

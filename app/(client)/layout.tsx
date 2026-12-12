@@ -26,7 +26,7 @@ export default function ClientLayout({
 }>) {
   return (
     <>
-      <div className="p-4 sm:px-0 mx-auto max-w-7xl">
+      <div className="p-4 px-0 mx-auto">
         <Navbar />
         {children}
         <Footer />

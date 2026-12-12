@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, ArrowLeft, Lock } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 
 interface OrderSummaryProps {
   subtotal: number;
@@ -39,7 +39,7 @@ export function OrderSummary({
           <div className="flex justify-between items-center text-sm">
             <span className="text-muted-foreground">Subtotal</span>
             <span className="font-medium text-foreground">
-              ${subtotal.toFixed(2)}
+              {formatPrice(subtotal)}
             </span>
           </div>
           <div className="flex justify-between items-center text-sm">
@@ -50,7 +50,7 @@ export function OrderSummary({
               </span>
             </div>
             <span className="font-medium text-accent-foreground">
-              −${discount.toFixed(2)}
+              −{formatPrice(discount)}
             </span>
           </div>
           <div className="flex justify-between items-center text-sm">
@@ -66,7 +66,7 @@ export function OrderSummary({
           <span className="text-base font-semibold text-foreground">Total</span>
           <div className="flex flex-col items-end">
             <span className="text-2xl font-bold text-foreground tracking-tight">
-              ${total.toFixed(2)}
+              {formatPrice(total)}
             </span>
           </div>
         </div>

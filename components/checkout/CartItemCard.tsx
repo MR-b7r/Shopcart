@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, Minus, Plus, Tag, Trash2 } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyCart } from "./EmptyCart";
 import { CartItemType } from "@/lib/types/cart";
@@ -77,7 +78,7 @@ export function CartItemCard({
                       </p>
                     </div>
                     <p className="text-lg font-bold text-foreground flex-shrink-0">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      {formatPrice(item.price * item.quantity)}
                     </p>
                   </div>
 
@@ -119,7 +120,7 @@ export function CartItemCard({
                         </button>
                       </div>
                       <span className="text-xs text-muted-foreground">
-                        ${item.price.toFixed(2)} each
+                        {formatPrice(item.price)} each
                       </span>
                     </div>
 

@@ -6,7 +6,6 @@ import { shouldBeAdmin } from "./payment.actions";
 import { startOfMonth, subMonths } from "date-fns";
 import { OrderChartType, ProductType } from "../types";
 
-import { render } from "@react-email/render";
 import OrderConfirmation from "@/components/OrderConfirmation";
 import { resend } from "@/lib/resend";
 
@@ -18,8 +17,6 @@ export const createOrder = async (data: Prisma.OrderCreateInput) => {
     if (data.amount === undefined || data.amount === null)
       throw new Error("amount is required");
 
-    console.log("Creating order with data:", JSON.stringify(data, null, 2));
-
     const newOrder = await db.order.create({
       data: {
         userId: data.userId as string,
@@ -27,6 +24,13 @@ export const createOrder = async (data: Prisma.OrderCreateInput) => {
         amount: data.amount as number,
         status: (data.status as any) || "failed",
         products: data.products,
+      },
+      include: {
+        products: {
+          include: {
+            product: true,
+          },
+        },
       },
     });
 
@@ -118,6 +122,21 @@ export const getUserOrders = async ({
   });
 
   return parseStringify(orders);
+};
+export const getOrderById = async (orderId: string) => {
+  const order = await db.order.findUnique({
+    where: {
+      id: orderId,
+    },
+    include: {
+      products: {
+        include: {
+          product: true,
+        },
+      },
+    },
+  });
+  return parseStringify(order);
 };
 
 export const orderChart = async () => {
