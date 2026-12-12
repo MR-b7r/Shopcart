@@ -11,26 +11,20 @@ import {
   UpdateReviewSchema,
 } from "../types/review";
 import { parseStringify } from "../utils";
-
-/**
- * Create or update a review for a product
- * Enforces one-review-per-user-per-product constraint
- */
+import { reviewPageSize } from "../constants";
+import { revalidatePath } from "next/cache";
 export const createOrUpdateReview = async (
   productId: string,
-  data: CreateReviewInput
+  data: CreateReviewInput,
 ) => {
   try {
-    // Authenticate user
     const { userId } = await auth();
     if (!userId) {
       throw new Error("Unauthorized: Please sign in to leave a review");
     }
 
-    // Validate input
     const validatedData = CreateReviewSchema.parse(data);
 
-    // Check if product exists
     const product = await db.product.findUnique({
       where: { id: productId },
     });
@@ -58,7 +52,7 @@ export const createOrUpdateReview = async (
           comment: validatedData.comment,
         },
       });
-
+      revalidatePath(`/products/${productId}`);
       return parseStringify({
         success: true,
         message: "Review updated successfully",
@@ -75,7 +69,7 @@ export const createOrUpdateReview = async (
         comment: validatedData.comment,
       },
     });
-
+    revalidatePath(`/products/${productId}`);
     return parseStringify({
       success: true,
       message: "Review created successfully",
@@ -101,7 +95,7 @@ export const createOrUpdateReview = async (
  */
 export const updateReview = async (
   reviewId: string,
-  data: UpdateReviewInput
+  data: UpdateReviewInput,
 ) => {
   try {
     // Authenticate user
@@ -177,7 +171,7 @@ export const deleteReview = async (reviewId: string) => {
     await db.review.delete({
       where: { id: reviewId },
     });
-
+    revalidatePath(`/products/${review.productId}`);
     return parseStringify({
       success: true,
       message: "Review deleted successfully",
@@ -197,7 +191,7 @@ export const deleteReview = async (reviewId: string) => {
 export const getProductReviews = async (
   productId: string,
   page: number = 1,
-  pageSize: number = 10
+  pageSize: number = reviewPageSize,
 ) => {
   try {
     // Validate product exists
@@ -251,7 +245,7 @@ export const getProductReviews = async (
  * Calculates average rating and distribution
  */
 export const getProductRatingSummary = async (
-  productId: string
+  productId: string,
 ): Promise<ReviewSummary> => {
   try {
     // Validate product exists
@@ -319,9 +313,9 @@ export const getUserProductReview = async (productId: string) => {
   try {
     const { userId } = await auth();
     if (!userId) {
-      return { success: true, review: null };
+      return { success: false, review: null };
     }
-
+    console.log("Fetching user review for product:", productId, userId);
     const review = await db.review.findUnique({
       where: {
         productId_userId: {

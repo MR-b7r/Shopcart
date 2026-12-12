@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Spinner } from "./ui/spinner";
+import { formatPrice } from "@/lib/utils";
 
 const ReturnContent = () => {
   const searchParams = useSearchParams();
@@ -106,7 +107,7 @@ const ReturnContent = () => {
 
   const lineItems = session.line_items?.data || [];
   const customerEmail = session.customer_details?.email;
-  const totalAmount = (session.amount_total || 0) / 100;
+  const totalAmount = session.amount_total || 0;
   const orderDate = new Date(session.created * 1000);
   const orderId = session.id.slice(-8).toUpperCase();
   const shippingDetails =
@@ -154,7 +155,7 @@ const ReturnContent = () => {
             <div>
               <p className="text-muted-foreground text-sm font-medium">Total</p>
               <p className="text-sm font-medium text-primary mt-2">
-                ${totalAmount.toFixed(2)}
+                {formatPrice(totalAmount)}
               </p>
             </div>
           </div>
@@ -261,7 +262,7 @@ const ReturnContent = () => {
 
                 <tbody>
                   {lineItems.map((item, index) => {
-                    const itemPrice = (item.price?.unit_amount || 0) / 100;
+                    const itemPrice = item.price?.unit_amount || 0;
                     const itemQty = item.quantity || 1;
                     const itemTotal = itemPrice * itemQty;
 
@@ -286,13 +287,13 @@ const ReturnContent = () => {
 
                         <td className="px-4 py-3 text-right">
                           <p className="text-sm text-muted-foreground">
-                            ${itemPrice.toFixed(2)}
+                            {formatPrice(itemPrice)}
                           </p>
                         </td>
 
                         <td className="px-4 py-3 text-right">
                           <p className="text-sm font-medium text-foreground">
-                            ${itemTotal.toFixed(2)}
+                            {formatPrice(itemTotal)}
                           </p>
                         </td>
                       </tr>
@@ -316,7 +317,7 @@ const ReturnContent = () => {
                 </p>
 
                 <p className="text-foreground text-sm font-semibold">
-                  ${totalAmount.toFixed(2)}
+                  {formatPrice(totalAmount)}
                 </p>
               </div>
 
@@ -326,7 +327,7 @@ const ReturnContent = () => {
                 </p>
 
                 <p className="text-[15px] font-semibold text-primary">
-                  ${totalAmount.toFixed(2)}
+                  {formatPrice(totalAmount)}
                 </p>
               </div>
             </div>

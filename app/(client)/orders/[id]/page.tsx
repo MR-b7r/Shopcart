@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { format } from "date-fns";
-import Stripe from "stripe";
 import { getOrderById } from "@/lib/actions/order.actions";
+import { formatPrice } from "@/lib/utils";
+
+interface OrderItemRow {
+  id: string;
+  quantity: number;
+  price: number;
+  product?: {
+    id: string;
+    name: string;
+  } | null;
+}
 
 const page = async ({
   params,
@@ -9,13 +19,14 @@ const page = async ({
   params: Promise<{ id: string | undefined }>;
 }) => {
   const orderId = (await params)?.id;
+  const order = orderId ? await getOrderById(orderId) : null;
 
-  if (!orderId) {
+  if (!orderId || !order) {
     return (
       <div className="bg-muted/30 min-h-screen flex items-center justify-center p-4">
         <div className="bg-card text-card-foreground border rounded-2xl shadow-sm p-8 max-w-md text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Invalid Order
+            {orderId ? "Order Not Found" : "Invalid Order"}
           </h2>
 
           <p className="text-muted-foreground text-sm mt-2">
@@ -32,7 +43,7 @@ const page = async ({
       </div>
     );
   }
-  const order = await getOrderById(orderId);
+
   return (
     <div className="bg-muted/30 min-h-screen flex items-center justify-center p-4 py-12">
       <div className="bg-card text-card-foreground rounded-2xl border shadow-sm overflow-hidden w-full max-w-2xl">
@@ -68,14 +79,14 @@ const page = async ({
             <div>
               <p className="text-muted-foreground text-sm font-medium">Date</p>
               <p className="text-foreground text-sm font-medium mt-2">
-                {format(order.createdAt, "dd MMM, yyyy")}
+                {format(new Date(order.createdAt), "dd MMM, yyyy")}
               </p>
             </div>
 
             <div>
               <p className="text-muted-foreground text-sm font-medium">Total</p>
-              <p className="text-sm font-medium text-primary mt-2">
-                ${order.amount / 100}
+              <p className="text-sm font-semibold text-foreground mt-2">
+                {formatPrice(order.amount)}
               </p>
             </div>
           </div>
@@ -101,7 +112,7 @@ const page = async ({
           {/* Order Items */}
           <div className="mb-8">
             <h3 className="text-base font-medium text-foreground mb-4">
-              Order Items ({order.products?.length})
+              Order Items ({order.products?.length ?? 0})
             </h3>
 
             <div className="border border-border rounded-lg overflow-hidden">
@@ -127,21 +138,19 @@ const page = async ({
                 </thead>
 
                 <tbody>
-                  {order.products?.map((item, index) => {
-                    const itemPrice = (item.price || 0) / 100;
+                  {order.products?.map((item: OrderItemRow, index: number) => {
+                    const itemPrice = item.price || 0;
                     const itemQty = item.quantity || 1;
                     const itemTotal = itemPrice * itemQty;
 
                     return (
                       <tr
-                        key={index}
+                        key={item.id || index}
                         className="border-t border-border hover:bg-muted/50"
                       >
                         <td className="px-4 py-3">
                           <p className="text-sm font-medium text-foreground">
-                            {item.description ||
-                              item.price?.product_data?.name ||
-                              "Product"}
+                            {item.product?.name || "Product"}
                           </p>
                         </td>
 
@@ -153,13 +162,13 @@ const page = async ({
 
                         <td className="px-4 py-3 text-right">
                           <p className="text-sm text-muted-foreground">
-                            ${itemPrice.toFixed(2)}
+                            {formatPrice(itemPrice)}
                           </p>
                         </td>
 
                         <td className="px-4 py-3 text-right">
                           <p className="text-sm font-medium text-foreground">
-                            ${itemTotal.toFixed(2)}
+                            {formatPrice(itemTotal)}
                           </p>
                         </td>
                       </tr>
@@ -183,7 +192,7 @@ const page = async ({
                 </p>
 
                 <p className="text-foreground text-sm font-semibold">
-                  ${order.amount / 100}
+                  {formatPrice(order.amount)}
                 </p>
               </div>
 
@@ -192,8 +201,8 @@ const page = async ({
                   Total
                 </p>
 
-                <p className="text-[15px] font-semibold text-primary">
-                  ${order.amount / 100}
+                <p className="text-[15px] font-semibold text-foreground">
+                  {formatPrice(order.amount)}
                 </p>
               </div>
             </div>
@@ -207,7 +216,7 @@ const page = async ({
               Need help?{" "}
               <a
                 href="mailto:haithamb74@gmail.com"
-                className="text-primary hover:underline"
+                className="text-accent-foreground hover:underline"
               >
                 Contact us
               </a>

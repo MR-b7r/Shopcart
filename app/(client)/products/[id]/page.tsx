@@ -1,4 +1,8 @@
 import React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -11,15 +15,25 @@ import ProductInfo from "@/components/product/ProductInfo";
 import ProductFeatures from "@/components/product/ProductFeatures";
 import ProductInteraction from "@/components/ProductInteraction";
 import ReviewsSection from "@/components/reviews/ReviewsSection";
-import Image from "next/image";
+import {
+  getProductRatingSummary,
+  getProductReviews,
+} from "@/lib/actions/review.actions";
+import { reviewPageSize } from "@/lib/constants";
 
 export const generateMetadata = async ({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) => {
-  const { id } = params;
+  const { id } = await params;
   const product = await getProduct(id);
+
+  if (!product) {
+    return {
+      title: "Product Not Found",
+    };
+  }
 
   return {
     title: product.name,
@@ -27,72 +41,56 @@ export const generateMetadata = async ({
   };
 };
 
-const page = async ({
+const ProductDetailPage = async ({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ color: string; size: string }>;
+  searchParams: Promise<{ color?: string; size?: string }>;
 }) => {
   const { size, color } = await searchParams;
   const { id } = await params;
-
   const product = await getProduct(id);
-  const selectedSize = size || (product.sizes[0] as string);
-  const selectedColor = color || (product.colors[0] as string);
 
-  // Mock review data - TODO: Replace with actual data from server action
-  const mockReviews = [
-    {
-      id: "1",
-      productId: id,
-      userId: "user1",
-      userName: "Sarah Johnson",
-      rating: 5,
-      comment:
-        "Absolutely love this product! The quality is exceptional and it arrived much faster than expected. Highly recommend to everyone!",
-      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: "2",
-      productId: id,
-      userId: "user2",
-      userName: "Michael Chen",
-      rating: 4,
-      comment:
-        "Great quality and very comfortable. Only minor issue was a small defect on arrival, but customer service handled it perfectly.",
-      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: "3",
-      productId: id,
-      userId: "user3",
-      userName: "Emma Rodriguez",
-      rating: 5,
-      comment:
-        "This is exactly what I was looking for! Perfect fit, great color, and the material is so soft. Will definitely order again.",
-      createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    },
-  ];
+  if (!product) {
+    notFound();
+  }
 
-  const mockSummary = {
-    averageRating: 4.7,
-    totalReviews: mockReviews.length,
-    ratingDistribution: {
-      5: 2,
-      4: 1,
-      3: 0,
-      2: 0,
-      1: 0,
-    },
-  };
+  const selectedSize = size || (product.sizes[0] as string) || "";
+  const selectedColor = color || (product.colors[0] as string) || "";
+
+  const [reviews, ratingSummary] = await Promise.all([
+    getProductReviews(id, 1, reviewPageSize),
+    getProductRatingSummary(id),
+  ]);
 
   return (
-    <div className="w-full space-y-12 mt-8 md:mt-12">
+    <main className="mx-auto w-full max-w-7xl space-y-12 px-4 pb-16 pt-4 sm:px-6 md:space-y-16 md:py-10">
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:text-sm"
+      >
+        <Link href="/" className="transition-colors hover:text-foreground">
+          Home
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+        <Link
+          href="/products"
+          className="transition-colors hover:text-foreground"
+        >
+          Products
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+        <span className="line-clamp-1 font-medium text-foreground">
+          {product.name}
+        </span>
+      </nav>
+
       {/* Main Product Section */}
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-        {/* Gallery - Left Column */}
-        <div className="w-full lg:w-1/2">
+      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+        {/* Gallery - Sticky on Desktop */}
+        <div className="lg:sticky lg:top-24 lg:col-span-6 xl:col-span-7">
           <ProductGallery
             images={product.images as Record<string, string>}
             selectedColor={selectedColor}
@@ -100,14 +98,14 @@ const page = async ({
           />
         </div>
 
-        {/* Info & Interaction - Right Column */}
-        <div className="w-full lg:w-1/2 flex flex-col gap-6">
+        {/* Info & Purchase Panel */}
+        <div className="flex flex-col gap-6 lg:col-span-6 xl:col-span-5">
           <ProductInfo
             name={product.name}
             description={product.description}
             price={product.price}
-            rating={mockSummary.averageRating}
-            reviewCount={mockSummary.totalReviews}
+            rating={ratingSummary.averageRating}
+            reviewCount={ratingSummary.totalReviews}
           />
 
           <ProductInteraction
@@ -116,59 +114,48 @@ const page = async ({
             selectedColor={selectedColor}
           />
 
+          {/* Features */}
+          <ProductFeatures />
+
           {/* Payment Methods */}
-          <div className="border-t pt-4">
-            <p className="text-xs text-muted-foreground mb-3">
-              Accepted payment methods:
+          <div className="rounded-2xl border border-border/70 bg-muted/30 p-4 sm:p-5">
+            <p className="mb-3 text-xs font-medium text-muted-foreground">
+              Accepted payment methods
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Image
                 src="/klarna.png"
-                alt="klarna"
+                alt="Klarna"
                 width={50}
                 height={25}
-                className="rounded-md"
+                className="rounded-md border border-border/50 bg-white p-0.5"
               />
               <Image
                 src="/cards.png"
-                alt="cards"
+                alt="Credit and debit cards"
                 width={50}
                 height={25}
-                className="rounded-md"
+                className="rounded-md border border-border/50 bg-white p-0.5"
               />
               <Image
                 src="/stripe.png"
-                alt="stripe"
+                alt="Stripe"
                 width={50}
                 height={25}
-                className="rounded-md"
+                className="rounded-md border border-border/50 bg-white p-0.5"
               />
             </div>
-            <p className="text-gray-500 text-xs mt-4">
-              By clicking Pay Now, you agree to our{" "}
-              <span className="underline hover:text-foreground cursor-pointer">
-                Terms &amp; Conditions
-              </span>{" "}
-              and{" "}
-              <span className="underline hover:text-foreground cursor-pointer">
-                Privacy Policy
-              </span>
-              . You authorize us to charge your selected payment method for the
-              total amount shown. All sales are subject to our return and{" "}
-              <span className="underline hover:text-foreground cursor-pointer">
-                Refund Policies
-              </span>
-              .
+            <p className="mt-3.5 text-xs leading-relaxed text-muted-foreground">
+              By completing your purchase, you agree to our Terms &amp;
+              Conditions, Privacy Policy, and 30-day Return &amp; Refund
+              Policies.
             </p>
           </div>
-
-          {/* Features */}
-          <ProductFeatures />
         </div>
-      </div>
+      </section>
 
       {/* Product Information Accordion */}
-      <div className="w-full">
+      <section className="rounded-2xl border border-border/80 bg-card px-5 py-2 sm:px-8">
         <Accordion
           type="single"
           collapsible
@@ -176,67 +163,64 @@ const page = async ({
           defaultValue="product-info"
         >
           <AccordionItem value="product-info">
-            <AccordionTrigger>Product Information</AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-4 text-balance">
+            <AccordionTrigger className="text-base font-semibold">
+              Product Information
+            </AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               <p>
-                Designed with comfort and style in mind, this piece features
-                premium-quality fabric that feels soft, breathable, and durable.
-                The modern fit and detailed craftsmanship make it suitable for
-                both casual and everyday wear.
+                Crafted for daily comfort and lasting durability, this piece
+                balances clean proportions with dependable materials suitable
+                for everyday wear.
               </p>
               <p>
-                Each item undergoes strict quality checks to ensure perfect
-                stitching, long-lasting colors, and a refined finish that
-                elevates any outfit.
+                Every item goes through quality checks for stitching, finish,
+                and color consistency before shipping.
               </p>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="shipping-details">
-            <AccordionTrigger>Shipping Details</AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-4 text-balance">
+            <AccordionTrigger className="text-base font-semibold">
+              Shipping Details
+            </AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               <p>
-                We offer reliable shipping worldwide through trusted delivery
-                partners. Orders are processed within 24 hours, ensuring fast
-                and efficient dispatch.
+                Orders are processed within 24 hours through trusted delivery
+                partners with full shipment tracking.
               </p>
               <p>
                 Standard delivery typically arrives within 3–5 business days,
-                while express shipping reaches you in 1–2 business days. Each
-                package is securely packed, insured, and includes a tracking
-                number for real-time updates.
+                while express shipping reaches you in 1–2 business days.
               </p>
             </AccordionContent>
           </AccordionItem>
-          <AccordionItem value="return-policy">
-            <AccordionTrigger>Return Policy</AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-4 text-balance">
+          <AccordionItem value="return-policy" className="border-b-0">
+            <AccordionTrigger className="text-base font-semibold">
+              Return Policy
+            </AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               <p>
-                Your satisfaction is our priority. We provide a 30-day return
-                policy for all orders. If the item doesn&apos;t meet your
-                expectations, you may return it in its original condition for a
-                full refund or exchange.
+                We provide a 30-day return window on all orders. Items in
+                original condition are eligible for a full refund or exchange.
               </p>
               <p>
-                Returns are quick and hassle-free — simply initiate a request
-                through your account, and we&apos;ll provide the return label.
-                Refunds are processed within 48 hours of receiving the returned
-                item.
+                Initiate a return request directly from your orders page, and
+                refunds are processed within 48 hours of inspection.
               </p>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
-      </div>
+      </section>
 
       {/* Reviews Section */}
-      <div className="w-full">
+      <section id="reviews" className="w-full scroll-mt-24">
         <ReviewsSection
           productId={id}
-          reviews={mockReviews}
-          summary={mockSummary}
+          reviews={reviews.reviews}
+          summary={ratingSummary}
         />
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 
-export default page;
+export default ProductDetailPage;

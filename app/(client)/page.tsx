@@ -1,18 +1,44 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
-  ShoppingBasket,
-  Shirt,
-  Footprints,
-  Glasses,
-  Briefcase,
-  Venus,
-  Hand,
-  ShoppingBag,
+  ArrowRight,
+  Headset,
+  RotateCcw,
+  ShieldCheck,
+  Truck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ProductList from "@/components/ProductList";
 import Categories from "@/components/Categories";
+import HeroBg from "@/public/headphones-landing.jpg";
+
+const trustHighlights = [
+  {
+    label: "Logistics",
+    title: "Fast Delivery",
+    description: "Free express shipping on all orders over $150.",
+    icon: Truck,
+  },
+  {
+    label: "Safety",
+    title: "Secure Payment",
+    description: "100% encrypted checkout with Stripe protection.",
+    icon: ShieldCheck,
+  },
+  {
+    label: "Policy",
+    title: "Easy Returns",
+    description: "30-day no-questions-asked return guarantee.",
+    icon: RotateCcw,
+  },
+  {
+    label: "Contact",
+    title: "24/7 Support",
+    description: "Round-the-clock assistance from our gear specialists.",
+    icon: Headset,
+  },
+];
 
 export default async function HomePage({
   searchParams,
@@ -24,48 +50,115 @@ export default async function HomePage({
   return (
     <main className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
       {/* Hero Section */}
-      <section className="relative pt-24 pb-32 px-6 overflow-hidden">
-        <div className="max-w-7xl mx-auto text-center relative z-10">
-          <div className="inline-block mb-4 text-xs font-semibold text-primary uppercase tracking-widest">
-            Introducing Summer &apos;24
+      <section className="mx-auto max-w-7xl px-2 pt-4 sm:px-6 md:pt-6">
+        <div className="relative isolate overflow-hidden rounded-2xl border border-neutral-950/10 bg-gradient-to-br from-[#89C12A] via-[#9FD03C] to-[#BDE65C] shadow-xl shadow-black/5 md:min-h-[600px] md:rounded-3xl lg:min-h-[640px]">
+          {/* Headphones artwork: stacked cleanly on mobile, full-bleed studio backdrop on md+ */}
+          <div className="relative aspect-[16/10] w-full md:aspect-auto md:absolute md:inset-0 md:-z-20">
+            <Image
+              src={HeroBg}
+              alt="JBL wireless over-ear headphones in coral orange and lavender on a lime studio backdrop"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 1280px"
+              className="object-cover object-[76%_center] md:object-[68%_center] lg:object-right"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#A2D23F] to-transparent md:hidden" />
           </div>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 max-w-4xl mx-auto leading-[1.1]">
-            Shop Smarter,
-            <br />
-            Faster, Better.
-          </h1>
-          <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-            Experience the next generation of digital commerce with a
-            high-performance interface designed for speed and clarity.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg">Shop Now</Button>
-            <Button size="lg" variant="outline">
-              Browse Categories
-            </Button>
+
+          {/* Subtle left-side scrim on desktop so copy stays razor-sharp without muting the headphones */}
+          <div className="pointer-events-none hidden md:block md:absolute md:inset-0 md:-z-10 md:bg-gradient-to-r md:from-[#95C734]/80 md:via-[#A4D343]/25 md:to-transparent" />
+
+          <div className="relative z-10 flex flex-col justify-between px-6 pb-8 pt-2 sm:px-10 sm:pb-10 md:min-h-[600px] md:justify-center md:px-14 md:py-16 lg:min-h-[640px] lg:px-16">
+            <div className="max-w-xl">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-neutral-950/15 bg-neutral-950/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-950 backdrop-blur-sm">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-[#F97316]"
+                />
+                New Audio Drop · Studio Series
+              </div>
+
+              <h1 className="mb-5 text-4xl font-extrabold leading-[0.98] tracking-[-0.035em] text-neutral-950 sm:text-6xl lg:text-[4.5rem]">
+                Sound That
+                <br />
+                Moves
+                <br />
+                <span className="mt-1.5 inline-block rounded-xl bg-neutral-950 px-3.5 py-1 text-[#B9E558] shadow-sm">
+                  With You.
+                </span>
+              </h1>
+
+              <p className="mb-8 max-w-md text-base font-medium leading-relaxed text-neutral-950/80 md:text-lg">
+                Crisp studio acoustics, plush all-day comfort, and bold everyday
+                colorways—engineered for focus, motion, and everything in
+                between.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 rounded-full bg-neutral-950 px-7 text-sm font-semibold text-white shadow-lg shadow-black/15 transition-all hover:-translate-y-0.5 hover:bg-neutral-800"
+                >
+                  <Link href="/products">
+                    Shop Collection
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </Button>
+
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 rounded-full border-neutral-950/20 bg-white/55 px-7 text-sm font-semibold text-neutral-950 backdrop-blur-md transition-all hover:border-neutral-950/35 hover:bg-white/85"
+                >
+                  <Link href="/products?category=all">Explore Categories</Link>
+                </Button>
+              </div>
+
+              <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-neutral-950/15 pt-5 text-neutral-950">
+                <div>
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-neutral-950/65">
+                    Battery
+                  </dt>
+                  <dd className="font-mono text-sm font-bold">40H Playtime</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-neutral-950/65">
+                    Drivers
+                  </dt>
+                  <dd className="font-mono text-sm font-bold">Pure Bass</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-neutral-950/65">
+                    Wireless
+                  </dt>
+                  <dd className="font-mono text-sm font-bold">BT 5.3</dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </div>
-        {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" /> */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] hero-glow pointer-events-none" />
       </section>
 
       {/* Featured Categories*/}
       <Categories />
 
       {/* Featured Products */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
-        <div className="flex items-end justify-between mb-10">
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="mb-10 flex items-end justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-1">
+            <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-primary">
               Products
             </div>
             <h2 className="text-3xl font-bold tracking-tight">New Arrivals</h2>
           </div>
           <Link
             href={category ? `/products/?category=${category}` : "/products"}
-            className="text-sm text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             View all products
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -73,86 +166,92 @@ export default async function HomePage({
       </section>
 
       {/* Deals Banner */}
-      <section className="max-w-7xl mx-auto px-6 py-10">
-        <div className="bg-primary text-primary-foreground p-12 md:p-16 rounded-lg flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+      <section className="mx-auto max-w-7xl px-6 py-8">
+        <div className="relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-2xl bg-neutral-950 p-10 text-white shadow-xl md:flex-row md:items-center md:rounded-3xl md:p-16">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 right-40 h-56 w-56 rounded-full bg-[#F97316]/15 blur-3xl" />
+
           <div className="relative z-10">
-            <div className="text-xs font-bold uppercase tracking-widest opacity-70 mb-2">
+            <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#F97316]"
+              />
               Limited Time Offer
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4">
+            <h2 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
               Summer Speed Sale
             </h2>
-            <p className="text-lg font-medium opacity-90 max-w-lg">
+            <p className="max-w-lg text-base text-white/75 md:text-lg">
               Get up to 40% off on all selected audio gear. Fast delivery
               guaranteed.
             </p>
           </div>
-          <Button className="relative z-10 bg-background text-foreground hover:bg-background/90 px-10 py-6 text-base">
-            Get the Deal
+
+          <Button
+            asChild
+            size="lg"
+            className="relative z-10 h-12 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary/90"
+          >
+            <Link href="/products">
+              Get the Deal
+              <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
           </Button>
-          <div className="absolute right-0 top-0 h-full w-1/2 bg-gradient-to-r from-transparent to-white/10 skew-x-12 translate-x-20" />
         </div>
       </section>
 
       {/* Trust Section */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-card border border-border rounded-lg p-8 text-center sm:text-left">
-            <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-4">
-              Logistics
-            </div>
-            <h4 className="text-lg font-semibold mb-2">Fast Delivery</h4>
-            <p className="text-sm text-muted-foreground">
-              Free shipping on all orders over $150.
-            </p>
-          </div>
-          <div className="bg-card border border-border rounded-lg p-8 text-center sm:text-left">
-            <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-4">
-              Safety
-            </div>
-            <h4 className="text-lg font-semibold mb-2">Secure Payment</h4>
-            <p className="text-sm text-muted-foreground">
-              100% encrypted checkout process.
-            </p>
-          </div>
-          <div className="bg-card border border-border rounded-lg p-8 text-center sm:text-left">
-            <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-4">
-              Policy
-            </div>
-            <h4 className="text-lg font-semibold mb-2">Easy Returns</h4>
-            <p className="text-sm text-muted-foreground">
-              30-day no-questions return policy.
-            </p>
-          </div>
-          <div className="bg-card border border-border rounded-lg p-8 text-center sm:text-left">
-            <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-4">
-              Contact
-            </div>
-            <h4 className="text-lg font-semibold mb-2">24/7 Support</h4>
-            <p className="text-sm text-muted-foreground">
-              Round-the-clock expert assistance.
-            </p>
-          </div>
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {trustHighlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="group rounded-2xl border border-border bg-card p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-foreground">
+                    {item.label}
+                  </span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                </div>
+                <h4 className="mb-2 text-lg font-semibold">{item.title}</h4>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* Newsletter */}
-      <section className="max-w-3xl mx-auto px-6 py-32 text-center">
-        <div className="text-xs font-semibold text-primary uppercase tracking-widest mb-4">
+      <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+        <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
           Updates
         </div>
-        <h2 className="text-3xl font-bold mb-6">Stay in the Loop</h2>
-        <p className="text-muted-foreground mb-10">
-          Subscribe to receive first access to product drops and exclusive
+        <h2 className="mb-4 text-3xl font-bold tracking-tight">
+          Stay in the Loop
+        </h2>
+        <p className="mx-auto mb-8 max-w-md text-muted-foreground">
+          Subscribe to receive first access to audio drops and exclusive
           member-only deals.
         </p>
-        <form className="flex flex-col sm:flex-row gap-3 max-w-2xl items-center justify-center">
+        <form className="mx-auto flex w-full max-w-lg flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Input
             type="email"
             placeholder="email@example.com"
-            className="flex-1 py-5!"
+            aria-label="Email address"
+            className="h-11 flex-1 rounded-full px-5"
           />
-          <Button type="submit" className="py-5!">
+          <Button
+            type="submit"
+            className="h-11 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          >
             Subscribe
           </Button>
         </form>

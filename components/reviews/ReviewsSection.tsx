@@ -8,7 +8,8 @@ import ReviewForm from "./ReviewForm";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Loader2 } from "lucide-react";
-import { getProductReviews, getUserProductReview } from "@/lib/actions/review.actions";
+import { getProductReviews } from "@/lib/actions/review.actions";
+import { reviewPageSize } from "@/lib/constants";
 
 interface ReviewsSectionProps {
   productId: string;
@@ -21,17 +22,15 @@ interface ReviewsSectionProps {
 export default function ReviewsSection({
   productId,
   reviews: initialReviews,
-  summary: initialSummary,
-  reviewsPerPage = 10,
-  userReview: initialUserReview,
+  reviewsPerPage = reviewPageSize,
+  userReview,
+  summary,
 }: ReviewsSectionProps) {
   const [reviews, setReviews] = useState(initialReviews);
-  const [summary, setSummary] = useState(initialSummary);
-  const [userReview, setUserReview] = useState(initialUserReview);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(
-    initialReviews.length >= reviewsPerPage
+    initialReviews.length >= reviewsPerPage,
   );
 
   const handleLoadMore = useCallback(async () => {
@@ -40,7 +39,7 @@ export default function ReviewsSection({
       const response = await getProductReviews(
         productId,
         currentPage + 1,
-        reviewsPerPage
+        reviewsPerPage,
       );
 
       if (response.success) {
@@ -55,28 +54,6 @@ export default function ReviewsSection({
     }
   }, [productId, currentPage, reviewsPerPage]);
 
-  const handleReviewSuccess = useCallback(async () => {
-    // Refresh user's review and summary after submit/update
-    try {
-      const userReviewResponse = await getUserProductReview(productId);
-      if (userReviewResponse.success) {
-        setUserReview(userReviewResponse.review);
-      }
-
-      // Optionally refresh reviews list from server
-      const reviewsResponse = await getProductReviews(productId, 1, reviewsPerPage);
-      if (reviewsResponse.success) {
-        setReviews(reviewsResponse.reviews);
-        setCurrentPage(1);
-        setHasMore(
-          reviewsResponse.pagination.page < reviewsResponse.pagination.totalPages
-        );
-      }
-    } catch (error) {
-      console.error("Failed to refresh reviews:", error);
-    }
-  }, [productId, reviewsPerPage]);
-
   const displayedReviews = userReview
     ? [userReview, ...reviews.filter((r) => r.id !== userReview.id)]
     : reviews;
@@ -88,14 +65,7 @@ export default function ReviewsSection({
 
       {/* Review Form */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4">
-          {userReview ? "Edit Your Review" : "Share Your Review"}
-        </h3>
-        <ReviewForm
-          productId={productId}
-          existingReview={userReview || null}
-          onSubmitSuccess={handleReviewSuccess}
-        />
+        <ReviewForm productId={productId} existingReview={userReview || null} />
       </div>
 
       <Separator />
@@ -133,7 +103,9 @@ export default function ReviewsSection({
                   disabled={isLoadingMore}
                   className="gap-2"
                 >
-                  {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {isLoadingMore && (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  )}
                   Load More Reviews
                 </Button>
               </div>

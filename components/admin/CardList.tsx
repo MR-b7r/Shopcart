@@ -5,6 +5,7 @@ import { OrderType } from "@/lib/types";
 import { Product } from "@prisma/client";
 import { getProducts } from "@/lib/actions/product.actions";
 import { getOrders } from "@/lib/actions/order.actions";
+import { formatPrice } from "@/lib/utils";
 
 const CardList = async ({ title }: { title: string }) => {
   let products: Product[] = [];
@@ -40,7 +41,7 @@ const CardList = async ({ title }: { title: string }) => {
                     {item.name}
                   </CardTitle>
                 </CardContent>
-                <CardFooter className="p-0">${item.price / 100}</CardFooter>
+                <CardFooter className="p-0">{formatPrice(item.price)}</CardFooter>
               </Card>
             ))
           : orders.map((item) => (
@@ -54,7 +55,7 @@ const CardList = async ({ title }: { title: string }) => {
                   </CardTitle>
                   <Badge variant="secondary">{item.status}</Badge>
                 </CardContent>
-                <CardFooter className="p-0">${item.amount / 100}</CardFooter>
+                <CardFooter className="p-0">{formatPrice(item.amount)}</CardFooter>
               </Card>
             ))}
       </div>

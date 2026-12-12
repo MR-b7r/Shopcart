@@ -1,6 +1,7 @@
 import Filter from "@/components/Filter";
 import { Button } from "@/components/ui/button";
 import { getUserOrders } from "@/lib/actions/order.actions";
+import { formatPrice } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { Order } from "@prisma/client";
 import Link from "next/link";
@@ -65,7 +66,7 @@ const page = async ({
             <div>
               <p>TOTAL</p>
               <p className="mt-1 text-sm text-foreground">
-                ${order.amount / 100}
+                {formatPrice(order.amount)}
               </p>
             </div>
 
@@ -123,7 +124,7 @@ const page = async ({
                     </p>
 
                     <p className="mt-1 font-semibold text-foreground">
-                      Price: ${(product.price * product.quantity) / 100}
+                      Price: {formatPrice(product.price * product.quantity)}
                     </p>
 
                     <div className="mt-4 flex justify-end">

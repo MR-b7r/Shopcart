@@ -5,20 +5,23 @@ import { Star, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CreateReviewSchema, Review } from "@/lib/types/review";
-import { createOrUpdateReview, updateReview } from "@/lib/actions/review.actions";
-import { toast } from "sonner";
+import {
+  createOrUpdateReview,
+  updateReview,
+} from "@/lib/actions/review.actions";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 interface ReviewFormProps {
   productId: string;
   existingReview?: Review | null;
-  onSubmitSuccess?: () => void;
 }
 
 export default function ReviewForm({
   productId,
   existingReview,
-  onSubmitSuccess,
 }: ReviewFormProps) {
+  const router = useRouter();
   const [rating, setRating] = useState(existingReview?.rating || 0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState(existingReview?.comment || "");
@@ -33,9 +36,10 @@ export default function ReviewForm({
 
     // Validate
     const result = CreateReviewSchema.safeParse({ rating, comment });
+    console.log("review result schema", result);
     if (!result.success) {
       const errorMap: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         if (err.path[0]) {
           errorMap[String(err.path[0])] = err.message;
         }
@@ -54,6 +58,7 @@ export default function ReviewForm({
       } else {
         // Create or update review (handles duplicates)
         response = await createOrUpdateReview(productId, result.data);
+        console.log(response);
       }
 
       if (response.success) {
@@ -62,7 +67,7 @@ export default function ReviewForm({
           setRating(0);
           setComment("");
         }
-        onSubmitSuccess?.();
+        router.refresh();
       } else {
         toast.error(response.error);
       }
@@ -117,7 +122,10 @@ export default function ReviewForm({
 
       {/* Comment */}
       <div>
-        <label htmlFor="comment" className="text-sm font-medium text-foreground mb-2 block">
+        <label
+          htmlFor="comment"
+          className="text-sm font-medium text-foreground mb-2 block"
+        >
           Your Review ({comment.length}/500) *
         </label>
         <Textarea

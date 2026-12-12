@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 interface ProductGalleryProps {
   images: Record<string, string>;
@@ -16,111 +18,139 @@ export default function ProductGallery({
   selectedColor,
   productName,
 }: ProductGalleryProps) {
-  const imageArray = Object.entries(images);
-  const currentImageUrl = images[selectedColor];
-  const currentIndex = imageArray.findIndex(
-    ([, url]) => url === currentImageUrl
-  );
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const imageArray = Object.entries(images ?? {});
+  const urlColor = searchParams.get("color") || selectedColor;
+  const [activeColor, setActiveColor] = useState(urlColor);
   const [isZoomed, setIsZoomed] = useState(false);
 
-  const goToPrevious = () => {
-    const newIndex = currentIndex === 0 ? imageArray.length - 1 : currentIndex - 1;
-    const [color] = imageArray[newIndex];
-    const params = new URLSearchParams(window.location.search);
+  useEffect(() => {
+    setActiveColor(urlColor);
+  }, [urlColor]);
+
+  const currentImageUrl =
+    images?.[activeColor] ?? imageArray[0]?.[1] ?? "/headphones-landing.jpg";
+  const matchedIndex = imageArray.findIndex(
+    ([color, url]) => color === activeColor || url === currentImageUrl,
+  );
+  const currentIndex = matchedIndex >= 0 ? matchedIndex : 0;
+
+  const updateColor = (color: string) => {
+    setActiveColor(color);
+    const params = new URLSearchParams(searchParams.toString());
     params.set("color", color);
-    window.history.pushState({}, "", `?${params.toString()}`);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const goToPrevious = () => {
+    if (imageArray.length <= 1) return;
+    const newIndex =
+      currentIndex === 0 ? imageArray.length - 1 : currentIndex - 1;
+    updateColor(imageArray[newIndex][0]);
   };
 
   const goToNext = () => {
-    const newIndex = currentIndex === imageArray.length - 1 ? 0 : currentIndex + 1;
-    const [color] = imageArray[newIndex];
-    const params = new URLSearchParams(window.location.search);
-    params.set("color", color);
-    window.history.pushState({}, "", `?${params.toString()}`);
-  };
-
-  const goToImage = (color: string) => {
-    const params = new URLSearchParams(window.location.search);
-    params.set("color", color);
-    window.history.pushState({}, "", `?${params.toString()}`);
+    if (imageArray.length <= 1) return;
+    const newIndex =
+      currentIndex === imageArray.length - 1 ? 0 : currentIndex + 1;
+    updateColor(imageArray[newIndex][0]);
   };
 
   return (
-    <div className="w-full flex flex-col gap-4">
+    <div className="flex w-full flex-col gap-3.5 sm:gap-4">
       {/* Main Gallery */}
-      <div className="relative w-full aspect-[2/3] bg-background rounded-lg overflow-hidden">
+      <div className="group relative aspect-square w-full overflow-hidden rounded-2xl border border-border/80 bg-muted/35 sm:aspect-[4/5]">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentImageUrl}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="relative w-full h-full"
+            initial={{ opacity: 0.4, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0.4 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="relative h-full w-full p-4 sm:p-8"
             onHoverStart={() => setIsZoomed(true)}
             onHoverEnd={() => setIsZoomed(false)}
           >
             <Image
               src={currentImageUrl}
-              alt={productName}
+              alt={`${productName} in ${activeColor || "default"}`}
               fill
-              className={`object-contain transition-transform duration-500 ${
-                isZoomed ? "scale-110" : "scale-100"
-              }`}
+              className={cn(
+                "object-contain transition-transform duration-500 ease-out",
+                isZoomed ? "scale-105" : "scale-100",
+              )}
               priority
-              sizes="(max-width: 768px) 100vw, 50vw"
+              sizes="(max-width: 1024px) 100vw, 55vw"
             />
           </motion.div>
         </AnimatePresence>
 
         {/* Navigation Arrows */}
-        <button
-          onClick={goToPrevious}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
-          aria-label="Previous image"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          onClick={goToNext}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
-          aria-label="Next image"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
+        {imageArray.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goToPrevious}
+              className="absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-all hover:scale-105 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:left-4 sm:size-10"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={goToNext}
+              className="absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-all hover:scale-105 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:size-10"
+              aria-label="Next image"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
 
-        {/* Image Counter */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-foreground/10 backdrop-blur-sm text-xs text-foreground">
-          {currentIndex + 1} / {imageArray.length}
-        </div>
+            {/* Image Counter */}
+            <div className="pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 rounded-full border border-border/60 bg-background/85 px-3 py-1 font-mono text-[11px] font-medium text-foreground shadow-xs backdrop-blur-md">
+              {currentIndex + 1} / {imageArray.length}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Thumbnails */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {imageArray.map(([color, url], index) => (
-          <motion.button
-            key={color}
-            onClick={() => goToImage(color)}
-            className={`relative flex-shrink-0 w-16 h-20 rounded-md border-2 transition-colors overflow-hidden ${
-              url === currentImageUrl
-                ? "border-primary"
-                : "border-border hover:border-foreground/30"
-            }`}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            aria-label={`View ${color} image`}
-            aria-current={url === currentImageUrl}
-          >
-            <Image
-              src={url}
-              alt={`${productName} in ${color}`}
-              fill
-              className="object-contain"
-              sizes="80px"
-            />
-          </motion.button>
-        ))}
-      </div>
+      {imageArray.length > 1 && (
+        <div className="flex gap-2.5 overflow-x-auto pb-1">
+          {imageArray.map(([color, url]) => {
+            const isSelected = color === activeColor || url === currentImageUrl;
+            return (
+              <motion.button
+                key={color}
+                type="button"
+                onClick={() => updateColor(color)}
+                className={cn(
+                  "relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border bg-muted/40 p-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-22 sm:w-20",
+                  isSelected
+                    ? "border-foreground ring-2 ring-foreground/20"
+                    : "border-border hover:border-foreground/35",
+                )}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                aria-label={`View ${color} image`}
+                aria-current={isSelected}
+              >
+                <div className="relative h-full w-full">
+                  <Image
+                    src={url}
+                    alt={`${productName} in ${color}`}
+                    fill
+                    className="object-contain"
+                    sizes="80px"
+                  />
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

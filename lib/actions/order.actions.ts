@@ -6,7 +6,6 @@ import { shouldBeAdmin } from "./payment.actions";
 import { startOfMonth, subMonths } from "date-fns";
 import { OrderChartType, ProductType } from "../types";
 
-import { render } from "@react-email/render";
 import OrderConfirmation from "@/components/OrderConfirmation";
 import { resend } from "@/lib/resend";
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, LogInIcon } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
 import useCartStore from "@/stores/cartStore";
 import { ShippingFormInputs } from "@/lib/types/cart";
 import { ShippingFormHandle } from "@/components/ShippingForm";
@@ -183,7 +184,7 @@ export default function CheckoutContent() {
             Total
           </span>
           <span className="text-lg font-bold text-foreground">
-            ${total.toFixed(2)}
+            {formatPrice(total)}
           </span>
         </div>
         <div className="flex gap-2 flex-1">
