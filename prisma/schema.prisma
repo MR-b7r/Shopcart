@@ -76,3 +76,32 @@ model Review {
   @@index([productId])
   @@index([userId])
 }
+
+model UserStylePreference {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  preferredCategories String[]
+  preferredColors String[]
+  preferredStyles String[]
+  topSize       String?
+  bottomSize    String?
+  shoeSize      String?
+  minBudget     Int?
+  maxBudget     Int?
+  onboardingCompleted Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model UserInferredPreference {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  mostPurchasedCategories String[]
+  mostPurchasedColors String[]
+  mostPurchasedSizes  String[]
+  minSpending       Int?
+  maxSpending       Int?
+  lastAnalyzedAt    DateTime @default(now())
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
