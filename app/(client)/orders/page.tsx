@@ -13,6 +13,7 @@ const page = async ({
   searchParams: Promise<{ duration: string }>;
 }) => {
   const { isAuthenticated, userId } = await auth();
+
   if (!isAuthenticated) {
     return <div>Sign in to view this page</div>;
   }

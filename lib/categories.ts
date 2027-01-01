@@ -1,9 +1,9 @@
 import {
-  BriefcaseBusiness,
-  Footprints,
-  Glasses,
-  Hand,
+  SportShoe,
+  Jacket,
+  Cap,
   Shirt,
+  Tags,
   ShoppingBasket,
   Venus,
   type LucideIcon,
@@ -14,56 +14,57 @@ export interface StoreCategory {
   slug: string;
   description: string;
   icon: LucideIcon;
+  type: string;
 }
-
 export const STORE_CATEGORIES: StoreCategory[] = [
   {
     name: "All Products",
     slug: "all",
     description: "Browse the full catalog",
     icon: ShoppingBasket,
+    type: "all",
   },
   {
-    name: "T-Shirts",
-    slug: "t-shirts",
-    description: "Everyday essentials & tees",
+    name: "Shirts",
+    slug: "shirts",
+    description: "Everyday casual and formal shirts",
     icon: Shirt,
+    type: "tops",
+  },
+  {
+    name: "Pants",
+    slug: "pants",
+    description: "Jeans, trousers & chinos",
+    icon: Tags,
+    type: "bottoms",
   },
   {
     name: "Shoes",
     slug: "shoes",
     description: "Sneakers, runners & boots",
-    icon: Footprints,
+    icon: SportShoe,
+    type: "shoes",
   },
   {
-    name: "Accessories",
-    slug: "accessories",
-    description: "Audio gear, eyewear & caps",
-    icon: Glasses,
-  },
-  {
-    name: "Bags",
-    slug: "bags",
-    description: "Backpacks, totes & carryalls",
-    icon: BriefcaseBusiness,
+    name: "Jackets",
+    slug: "jackets",
+    description: "Coats, layers & outerwear",
+    icon: Jacket,
+    type: "jackets",
   },
   {
     name: "Dresses",
     slug: "dresses",
     description: "Effortless everyday silhouettes",
     icon: Venus,
+    type: "dresses",
   },
   {
-    name: "Jackets",
-    slug: "jackets",
-    description: "Coats, layers & outerwear",
-    icon: Shirt,
-  },
-  {
-    name: "Gloves",
-    slug: "gloves",
-    description: "Cold-weather & sport grip",
-    icon: Hand,
+    name: "Caps",
+    slug: "caps",
+    description: "Everyday caps & headwear",
+    icon: Cap,
+    type: "accessories",
   },
 ];
 
