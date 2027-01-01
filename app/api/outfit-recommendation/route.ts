@@ -27,28 +27,30 @@ export async function GET(req: NextRequest) {
     if (!userId) {
       return NextResponse.json(
         { message: "Unauthorized: Please sign in" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     // Rate limit: 1 request per user per 60 seconds for outfit recommendations
     if (!outfitRecommendationLimiter.tryTake(userId)) {
       return NextResponse.json(
-        { message: "Too many requests. Please wait a minute before requesting another outfit." },
-        { status: 429 }
+        {
+          message:
+            "Too many requests. Please wait a minute before requesting another outfit.",
+        },
+        { status: 429 },
       );
     }
 
     // Fetch all products (full Product records)
     const products = await db.product.findMany();
-
     // Fetch explicit user preferences (UserStylePreference)
-    const userPreference = await db.userStylePreference.findUnique({
+    const userPreference = await db.userStylePreference?.findUnique({
       where: { userId },
     });
 
     // Fetch inferred preferences (UserInferredPreference) - fallback if no explicit
-    const inferredPreference = await db.userInferredPreference.findUnique({
+    const inferredPreference = await db.userInferredPreference?.findUnique({
       where: { userId },
     });
 
@@ -63,7 +65,8 @@ export async function GET(req: NextRequest) {
         }
       : inferredPreference
         ? {
-            preferredCategories: inferredPreference.mostPurchasedCategories ?? [],
+            preferredCategories:
+              inferredPreference.mostPurchasedCategories ?? [],
             preferredColors: inferredPreference.mostPurchasedColors ?? [],
             preferredStyles: [], // styles are not inferred
             minBudget: inferredPreference.minSpending ?? undefined,
@@ -77,7 +80,7 @@ export async function GET(req: NextRequest) {
     if (!apiKey || !model) {
       return NextResponse.json(
         { message: "AI provider is not configured" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -110,7 +113,7 @@ export async function GET(req: NextRequest) {
       } catch (fallbackError: any) {
         return NextResponse.json(
           { message: "Failed to generate outfit recommendation" },
-          { status: 500 }
+          { status: 500 },
         );
       }
     }
@@ -144,7 +147,7 @@ export async function GET(req: NextRequest) {
       explanation: outfit.explanation,
       products: responseProducts,
     };
-
+    console.log("Outfit recommendation response:", response);
     return NextResponse.json(response, { status: 200 });
   } catch (error: any) {
     console.error("Outfit recommendation error:", error);

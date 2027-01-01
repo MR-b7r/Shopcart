@@ -41,17 +41,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { STORE_CATEGORIES } from "@/lib/categories";
 
-const categories = [
-  { name: "All Products", slug: "all", Icon: ShoppingBasket },
-  { name: "T-shirts", slug: "t-shirts", Icon: Shirt },
-  { name: "Shoes", slug: "shoes", Icon: Footprints },
-  { name: "Accessories", slug: "accessories", Icon: Glasses },
-  { name: "Bags", slug: "bags", Icon: BriefcaseBusiness },
-  { name: "Dresses", slug: "dresses", Icon: Venus },
-  { name: "Jackets", slug: "jackets", Icon: Shirt },
-  { name: "Gloves", slug: "gloves", Icon: Hand },
-];
+// const STORE_CATEGORIES = [
+//   { name: "All Products", slug: "all", Icon: ShoppingBasket },
+//   { name: "T-shirts", slug: "t-shirts", Icon: Shirt },
+//   { name: "Shoes", slug: "shoes", Icon: Footprints },
+//   { name: "Accessories", slug: "accessories", Icon: Glasses },
+//   { name: "Bags", slug: "bags", Icon: BriefcaseBusiness },
+//   { name: "Dresses", slug: "dresses", Icon: Venus },
+//   { name: "Jackets", slug: "jackets", Icon: Shirt },
+//   { name: "Gloves", slug: "gloves", Icon: Hand },
+// ];
 
 const sortOptions = [
   { value: "newest", label: "Newest arrivals" },
@@ -174,8 +175,9 @@ export function ShopFilters({
       aria-label="Shop categories"
       className="flex gap-2 overflow-x-auto pb-2 scrollbar-none"
     >
-      {categories.map(({ name, slug, Icon }) => {
+      {STORE_CATEGORIES.map(({ name, slug, icon }) => {
         const selected = category === slug;
+        const Icon = icon;
         return (
           <button
             key={slug}
@@ -190,7 +192,7 @@ export function ShopFilters({
                 : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground"
             }`}
           >
-            <Icon aria-hidden="true" className="size-4" />
+            {Icon && <Icon className="size-4" />}
             {name}
           </button>
         );
@@ -208,7 +210,7 @@ export function ShopFilters({
           Category
         </h3>
         <div className="flex flex-col gap-1">
-          {categories.map(({ name, slug }) => {
+          {STORE_CATEGORIES.map(({ name, slug }) => {
             const selected = category === slug;
             return (
               <button
@@ -320,7 +322,8 @@ export function ShopFilters({
   );
 
   const selectedCategory =
-    categories.find((item) => item.slug === category)?.name ?? "All Products";
+    STORE_CATEGORIES.find((item) => item.slug === category)?.name ??
+    "All Products";
   const chips = [
     ...(search
       ? [
